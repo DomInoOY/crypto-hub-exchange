@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CryptoHub - Криптообменник</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Подключаем иконки для криптовалют с сайта fontawesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+</head>
+<body>
+
+    <header class="header">
+        <div class="container">
+            <h1 class="logo"><i class="fas fa-coins"></i> CryptoHub</h1>
+        </div>
+    </header>
+
+    <main class="main">
+        <div class="container">
+            <div class="exchange-widget">
+                <h2>Мгновенный обмен</h2>
+                
+                <div class="exchange-group">
+                    <div class="exchange-field">
+                        <label>Вы отдаете</label>
+                        <div class="input-group">
+                            <select id="give-currency">
+                                <!-- Варианты валют будут добавлены через JS -->
+                            </select>
+                            <input type="number" id="give-amount" placeholder="0.00" min="0" step="any">
+                        </div>
+                    </div>
+
+                    <div class="swap-button" id="swap-currencies">
+                        <i class="fas fa-arrow-down-arrow-up"></i>
+                    </div>
+
+                    <div class="exchange-field">
+                        <label>Вы получаете</label>
+                        <div class="input-group">
+                            <select id="get-currency">
+                                <!-- Варианты валют будут добавлены через JS -->
+                            </select>
+                            <input type="number" id="get-amount" placeholder="0.00" min="0" step="any" readonly>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="exchange-info">
+                    <p>1 <span id="give-currency-name">BTC</span> ≈ <span id="exchange-rate">...</span> <span id="get-currency-name">ETH</span></p>
+                </div>
+
+                <button class="exchange-button" id="exchange-btn">Обменять</button>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 CryptoHub. Это учебный проект.</p>
+        </div>
+    </footer>
+
+    <!-- Подключаем скрипт в конце body, чтобы страница загрузилась раньше -->
+    <script src="script.js"></script>
+</body>
+</html>
