@@ -3,66 +3,168 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CryptoHub - Криптообменник</title>
+    <title>CryptoHub - Анонимный Криптообменник</title>
+    
+    <!-- Подключаем стили и шрифты -->
     <link rel="stylesheet" href="style.css">
-    <!-- Подключаем иконки для криптовалют с сайта fontawesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
 
     <header class="header">
         <div class="container">
-            <h1 class="logo"><i class="fas fa-coins"></i> CryptoHub</h1>
+            <!-- Логотип и название -->
+            <a href="#" class="logo">
+                <img src="logo.png" alt="CryptoHub Logo">
+                <span>CryptoHub</span>
+            </a>
+            <!-- Навигация -->
+            <nav class="main-nav">
+                <a href="#" class="nav-link active" data-page="home">Главная</a>
+                <a href="#" class="nav-link" data-page="wallet">Кошелек</a>
+                <a href="#" class="nav-link" data-page="support">Поддержка</a>
+            </nav>
+            <!-- Кнопки входа/выхода -->
+            <div class="user-controls">
+                <div class="user-info" id="user-info" style="display: none;">
+                    <i class="fas fa-user-astronaut"></i>
+                    <span id="username-display">Пользователь</span>
+                    <button class="logout-btn" id="logout-btn"><i class="fas fa-sign-out-alt"></i></button>
+                </div>
+                <button class="login-btn" id="login-btn"><i class="fas fa-user"></i> Войти</button>
+            </div>
         </div>
     </header>
 
     <main class="main">
-        <div class="container">
-            <div class="exchange-widget">
-                <h2>Мгновенный обмен</h2>
-                
-                <div class="exchange-group">
-                    <div class="exchange-field">
-                        <label>Вы отдаете</label>
-                        <div class="input-group">
-                            <select id="give-currency">
-                                <!-- Варианты валют будут добавлены через JS -->
-                            </select>
-                            <input type="number" id="give-amount" placeholder="0.00" min="0" step="any">
-                        </div>
+        <!-- СТРАНИЦА 1: ГЛАВНАЯ -->
+        <section class="page active" id="home">
+            <div class="hero">
+                <div class="container">
+                    <h1>Быстрый и анонимный обмен криптовалют</h1>
+                    <p>Никаких проверок. Мгновенные сделки. Полная конфиденциальность.</p>
+                </div>
+            </div>
+            <div class="container">
+                <div class="exchange-widget-main">
+                    <div class="exchange-field-main">
+                        <label>Отдаете</label>
+                        <select id="give-currency-main">
+                            <option value="btc">Bitcoin (BTC)</option>
+                            <option value="eth">Ethereum (ETH)</option>
+                            <option value="usdt" selected>Tether (USDT)</option>
+                        </select>
+                        <input type="number" id="give-amount-main" placeholder="0.00">
                     </div>
-
-                    <div class="swap-button" id="swap-currencies">
-                        <i class="fas fa-arrow-down-arrow-up"></i>
+                    <div class="swap-icon-main" id="swap-icon-main"><i class="fas fa-exchange-alt"></i></div>
+                    <div class="exchange-field-main">
+                        <label>Получаете</label>
+                        <select id="get-currency-main">
+                            <option value="rub" selected>Рубли (RUB)</option>
+                            <option value="btc">Bitcoin (BTC)</option>
+                            <option value="eth">Ethereum (ETH)</option>
+                            <option value="usdt">Tether (USDT)</option>
+                        </select>
+                        <input type="number" id="get-amount-main" placeholder="0.00" readonly>
                     </div>
+                    <!-- Блок выбора банка (появляется динамически) -->
+                    <div class="bank-selector" id="bank-selector">
+                        <label>Получение на карту банка</label>
+                        <select id="bank-select">
+                            <option value="">Выберите банк...</option>
+                            <option value="sber">Сбербанк</option>
+                            <option value="tinkoff">Тинькофф</option>
+                            <option value="vtb">ВТБ</option>
+                            <option value="raiffeisen">Райффайзенбанк</option>
+                            <option value="alfa">Альфа-Банк</option>
+                            <option value="qiwi">QIWI Кошелек</option>
+                            <option value="yoomoney">ЮMoney</option>
+                        </select>
+                    </div>
+                    <button class="exchange-btn-main" id="exchange-btn-main">ОБМЕНЯТЬ</button>
+                </div>
+            </div>
+        </section>
 
-                    <div class="exchange-field">
-                        <label>Вы получаете</label>
-                        <div class="input-group">
-                            <select id="get-currency">
-                                <!-- Варианты валют будут добавлены через JS -->
-                            </select>
-                            <input type="number" id="get-amount" placeholder="0.00" min="0" step="any" readonly>
-                        </div>
+        <!-- СТРАНИЦА 2: КОШЕЛЕК -->
+        <section class="page" id="wallet">
+            <div class="container content-section">
+                <h2>Мой Кошелек</h2>
+                <div class="wallet-overview">
+                    <div class="balance-card">
+                        <h3>Общий баланс</h3>
+                        <p class="balance-amount" id="total-balance">0.00 USD</p>
+                        <p class="balance-equivalent" id="rub-equivalent">0.00 RUB</p>
                     </div>
                 </div>
-
-                <div class="exchange-info">
-                    <p>1 <span id="give-currency-name">BTC</span> ≈ <span id="exchange-rate">...</span> <span id="get-currency-name">ETH</span></p>
+                <div class="wallet-actions">
+                    <h3>Управление счетами</h3>
+                    <div class="actions-grid">
+                        <button class="action-btn" id="topup-btc"><i class="fab fa-bitcoin"></i> Пополнить BTC</button>
+                        <button class="action-btn" id="topup-eth"><i class="fab fa-ethereum"></i> Пополнить ETH</button>
+                        <button class="action-btn" id="topup-usdt"><i class="fas fa-dollar-sign"></i> Пополнить USDT</button>
+                        <button class="action-btn" id="withdraw-btn"><i class="fas fa-paper-plane"></i> Вывести средства</button>
+                    </div>
                 </div>
+            </div>
+        </section>
+        
+        <!-- СТРАНИЦА 3: ПОДДЕРЖКА -->
+        <section class="page" id="support">
+            <div class="container content-section">
+                <h2>Поддержка 24/7</h2>
+                <div class="support-container">
+                    <div class="support-info">
+                        <h3>Свяжитесь с нами</h3>
+                        <p>Наша команда готова помочь вам в любое время.</p>
+                        <div class="contact-methods">
+                            <div class="contact-item"><i class="fas fa-envelope"></i> support@cryptohub.sim</div>
+                            <div class="contact-item"><i class="fab fa-telegram"></i> @CryptoHubSupport</div>
+                        </div>
+                    </div>
+                    <div class="support-form">
+                        <h3>Или оставьте заявку</h3>
+                        <form id="support-form">
+                            <div class="form-group"><input type="text" placeholder="Ваше имя" required></div>
+                            <div class="form-group"><input type="email" placeholder="Ваш Email" required></div>
+                            <div class="form-group"><textarea placeholder="Опишите ваш вопрос" rows="5" required></textarea></div>
+                            <button type="submit" class="exchange-btn-main">Отправить</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
 
-                <button class="exchange-button" id="exchange-btn">Обменять</button>
+    <!-- МОДАЛЬНОЕ ОКНО АВТОРИЗАЦИИ -->
+    <div class="modal-overlay" id="auth-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="auth-title">Вход в аккаунт</h3>
+                <button class="close-modal" id="close-modal-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="auth-form">
+                    <div class="form-group"><label for="auth-username">Логин</label><input type="text" id="auth-username" required></div>
+                    <div class="form-group"><label for="auth-password">Пароль</label><input type="password" id="auth-password" required></div>
+                    <button type="submit" class="auth-submit-btn" id="auth-submit-btn">Войти</button>
+                </form>
+                <p class="switch-auth-mode"><span id="switch-auth-text">Нет аккаунта? Зарегистрируйтесь</span></p>
             </div>
         </div>
-    </main>
+    </div>
+
+    <!-- КОНТЕЙНЕР ДЛЯ УВЕДОМЛЕНИЙ -->
+    <div class="notifications" id="notifications"></div>
 
     <footer class="footer">
         <div class="container">
-            <p>&copy; 2024 CryptoHub. Это учебный проект.</p>
+            <p>&copy; 2025 CryptoHub. Все права защищены.</p>
         </div>
     </footer>
 
-    <!-- Подключаем скрипт в конце body, чтобы страница загрузилась раньше -->
+    <!-- Подключаем скрипт в конце body -->
     <script src="script.js"></script>
 </body>
 </html>

@@ -1,165 +1,167 @@
-// Ждем, пока вся HTML-структура страницы будет загружена
 document.addEventListener('DOMContentLoaded', () => {
 
-    // --- 1. НАСТРОЙКИ И ДАННЫЕ ---
+    // --- 1. ЭЛЕМЕНТЫ СТРАНИЦЫ ---
+    const pages = document.querySelectorAll('.page');
+    const navLinks = document.querySelectorAll('.nav-link');
+    const giveCurrencyMain = document.getElementById('give-currency-main');
+    const getCurrencyMain = document.getElementById('get-currency-main');
+    const giveAmountMain = document.getElementById('give-amount-main');
+    const getAmountMain = document.getElementById('get-amount-main');
+    const swapIconMain = document.getElementById('swap-icon-main');
+    const exchangeBtnMain = document.getElementById('exchange-btn-main');
+    const bankSelector = document.getElementById('bank-selector');
+    const bankSelect = document.getElementById('bank-select');
+    const totalBalanceEl = document.getElementById('total-balance');
+    const rubEquivalentEl = document.getElementById('rub-equivalent');
+    
+    // Элементы авторизации
+    const loginBtn = document.getElementById('login-btn');
+    const logoutBtn = document.getElementById('logout-btn');
+    const userInfo = document.getElementById('user-info');
+    const usernameDisplay = document.getElementById('username-display');
+    const authModal = document.getElementById('auth-modal');
+    const authForm = document.getElementById('auth-form');
+    const authTitle = document.getElementById('auth-title');
+    const authSubmitBtn = document.getElementById('auth-submit-btn');
+    const closeModalBtn = document.getElementById('close-modal-btn');
+    const authUsername = document.getElementById('auth-username');
+    const authPassword = document.getElementById('auth-password');
+    const switchAuthText = document.getElementById('switch-auth-text');
 
-    // Список криптовалют, которые мы будем поддерживать
-    // ID - это идентификатор для API CoinGecko
-    const cryptoList = [
-        { id: 'bitcoin', symbol: 'BTC', name: 'Bitcoin' },
-        { id: 'ethereum', symbol: 'ETH', name: 'Ethereum' },
-        { id: 'litecoin', symbol: 'LTC', name: 'Litecoin' },
-        { id: 'tether', symbol: 'USDT', name: 'Tether' },
-        { id: 'cardano', symbol: 'ADA', name: 'Cardano' },
-        { id: 'polkadot', symbol: 'DOT', name: 'Polkadot' },
-        { id: 'binancecoin', symbol: 'BNB', name: 'Binance Coin' },
-        { id: 'ripple', symbol: 'XRP', name: 'Ripple' },
-    ];
+    // Контейнеры
+    const notificationsContainer = document.getElementById('notifications');
+    const supportForm = document.getElementById('support-form');
 
-    // Объект для хранения цен, которые мы получим от API
-    let cryptoPrices = {};
+    // --- 2. СОСТОЯНИЕ ПРИЛОЖЕНИЯ ---
+    let isLoginMode = true;
+    let currentUser = null;
+    let userBalance = { btc: 0.15, eth: 1.2, usdt: 550 }; // Фейковый баланс
+    const rates = {
+        btc: { rub: 6500000, eth: 20, usdt: 68000 },
+        eth: { rub: 325000, btc: 0.05, usdt: 3400 },
+        usdt: { rub: 95, btc: 0.000015, eth: 0.0003 },
+        rub: { btc: 1 / 6500000, eth: 1 / 325000, usdt: 1 / 95 }
+    };
 
-    // --- 2. ПОЛУЧЕНИЕ ЭЛЕМЕНТОВ СТРАНИЦЫ ---
-
-    const giveCurrencySelect = document.getElementById('give-currency');
-    const getCurrencySelect = document.getElementById('get-currency');
-    const giveAmountInput = document.getElementById('give-amount');
-    const getAmountInput = document.getElementById('get-amount');
-    const swapButton = document.getElementById('swap-currencies');
-    const exchangeButton = document.getElementById('exchange-btn');
-    const exchangeRateInfo = document.getElementById('exchange-rate');
-    const giveCurrencyName = document.getElementById('give-currency-name');
-    const getCurrencyName = document.getElementById('get-currency-name');
-
-
-    // --- 3. ОСНОВНЫЕ ФУНКЦИИ ---
-
-    // Функция для загрузки цен с API CoinGecko
-    async function fetchPrices() {
-        try {
-            // Создаем строку с ID всех валют через запятую
-            const ids = cryptoList.map(crypto => crypto.id).join(',');
-            // Делаем запрос к API
-            const response = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${ids}&vs_currencies=usd`);
-            if (!response.ok) {
-                throw new Error('Не удалось загрузить данные о ценах');
-            }
-            const data = await response.json();
-            // Сохраняем цены в наш объект
-            for (const id in data) {
-                cryptoPrices[id] = data[id].usd;
-            }
-            console.log('Цены успешно загружены:', cryptoPrices);
-            // После загрузки цен, обновляем информацию о курсе
-            updateExchangeRateInfo();
-        } catch (error) {
-            console.error(error);
-            // Показываем ошибку пользователю
-            alert('Не удалось загрузить актуальные курсы криптовалют. Пожалуйста, попробуйте позже.');
-        }
+    // --- 3. УТИЛИТЫ И ФУНКЦИИ ---
+    function showNotification(message) {
+        const notification = document.createElement('div');
+        notification.className = 'notification';
+        notification.innerHTML = `<i class="fas fa-check-circle"></i><span>${message}</span>`;
+        notificationsContainer.appendChild(notification);
+        setTimeout(() => notification.remove(), 4000);
     }
 
-    // Функция для заполнения выпадающих списков
-    function populateSelects() {
-        cryptoList.forEach(crypto => {
-            // Создаем опцию для "Отдаете"
-            const optionGive = document.createElement('option');
-            optionGive.value = crypto.id;
-            optionGive.textContent = `${crypto.symbol} - ${crypto.name}`;
-            giveCurrencySelect.appendChild(optionGive);
-
-            // Создаем опцию для "Получаете"
-            const optionGet = document.createElement('option');
-            optionGet.value = crypto.id;
-            optionGet.textContent = `${crypto.symbol} - ${crypto.name}`;
-            getCurrencySelect.appendChild(optionGet);
+    function showPage(pageId) {
+        pages.forEach(page => page.classList.remove('active'));
+        document.getElementById(pageId).classList.add('active');
+        navLinks.forEach(link => {
+            link.classList.toggle('active', link.dataset.page === pageId);
         });
-        // Устанавливаем начальные значения
-        getCurrencySelect.value = 'ethereum'; // По умолчанию ETH
     }
 
-    // Функция для пересчета суммы
     function calculateExchange() {
-        const giveAmount = parseFloat(giveAmountInput.value);
-        const giveCurrencyId = giveCurrencySelect.value;
-        const getCurrencyId = getCurrencySelect.value;
-
-        if (isNaN(giveAmount) || giveAmount <= 0) {
-            getAmountInput.value = '';
-            return;
-        }
-
-        const givePrice = cryptoPrices[giveCurrencyId];
-        const getPrice = cryptoPrices[getCurrencyId];
-
-        if (givePrice && getPrice) {
-            // Считаем сколько мы получим
-            const getAmount = (giveAmount * givePrice) / getPrice;
-            getAmountInput.value = getAmount.toFixed(6); // Показываем 6 знаков после запятой
-        }
+        const give = giveCurrencyMain.value;
+        const get = getCurrencyMain.value;
+        const amount = parseFloat(giveAmountMain.value);
+        if (isNaN(amount) || amount <= 0) { getAmountMain.value = ''; return; }
+        const rate = rates[give][get];
+        const result = amount * rate;
+        getAmountMain.value = result.toFixed(6);
     }
     
-    // Функция для обновления информационной строки с курсом
-    function updateExchangeRateInfo() {
-        const giveCurrencyId = giveCurrencySelect.value;
-        const getCurrencyId = getCurrencySelect.value;
-        const givePrice = cryptoPrices[giveCurrencyId];
-        const getPrice = cryptoPrices[getCurrencyId];
-
-        if (givePrice && getPrice) {
-            const rate = (givePrice / getPrice).toFixed(6);
-            exchangeRateInfo.textContent = rate;
-            giveCurrencyName.textContent = giveCurrencySelect.options[giveCurrencySelect.selectedIndex].text.split(' - ')[0];
-            getCurrencyName.textContent = getCurrencySelect.options[getCurrencySelect.selectedIndex].text.split(' - ')[0];
-        }
+    function toggleBankSelector() {
+        const give = giveCurrencyMain.value;
+        const get = getCurrencyMain.value;
+        const isCryptoToFiat = ['btc', 'eth', 'usdt'].includes(give) && get === 'rub';
+        bankSelector.classList.toggle('active', isCryptoToFiat);
+        if (!isCryptoToFiat) bankSelect.value = '';
     }
 
-    // Функция для смены валют местами
     function swapCurrencies() {
-        const tempValue = giveCurrencySelect.value;
-        giveCurrencySelect.value = getCurrencySelect.value;
-        getCurrencySelect.value = tempValue;
-        
-        // Пересчитываем сумму и обновляем инфо
+        const tempCurrency = giveCurrencyMain.value;
+        giveCurrencyMain.value = getCurrencyMain.value;
+        getCurrencyMain.value = tempCurrency;
         calculateExchange();
-        updateExchangeRateInfo();
+        toggleBankSelector();
     }
-    
-    // Функция для обработки нажатия на кнопку "Обменять"
-    function handleExchange() {
-        const giveAmount = giveAmountInput.value;
-        const getAmount = getAmountInput.value;
 
-        if (!giveAmount || giveAmount <= 0) {
-            alert('Пожалуйста, введите корректную сумму для обмена.');
+    function handleExchange() {
+        if (!currentUser) { showNotification('Для совершения обмена необходимо войти в аккаунт.'); showModal(); return; }
+        const amount = giveAmountMain.value;
+        if (!amount) { showNotification('Введите сумму для обмена.'); return; }
+        if (bankSelector.classList.contains('active') && !bankSelect.value) {
+            showNotification('Пожалуйста, выберите банк для получения средств.');
             return;
         }
-        
-        const giveSymbol = giveCurrencySelect.options[giveCurrencySelect.selectedIndex].text.split(' - ')[0];
-        const getSymbol = getCurrencySelect.options[getCurrencySelect.selectedIndex].text.split(' - ')[0];
-
-        // Симуляция успешного обмена
-        alert(`Обмен успешно выполнен!\nВы отдали: ${giveAmount} ${giveSymbol}\nВы получили: ${getAmount} ${getSymbol}\n\nЭто симуляция. Никакие реальные средства не были отправлены.`);
+        showNotification(`Заявка на ${amount} ${giveCurrencyMain.value.toUpperCase()} успешно создана!`);
+        giveAmountMain.value = ''; getAmountMain.value = '';
     }
 
+    function updateWalletBalance() {
+        const totalInUsd = (userBalance.btc * rates.btc.rub + userBalance.eth * rates.eth.rub + userBalance.usdt * rates.usdt.rub) / rates.usdt.rub;
+        const totalInRub = totalInUsd * rates.usdt.rub;
+        totalBalanceEl.textContent = `$${totalInUsd.toFixed(2)}`;
+        rubEquivalentEl.textContent = `≈ ${totalInRub.toFixed(2)} RUB`;
+    }
 
-    // --- 4. НАЗНАЧЕНИЕ СОБЫТИЙ (EVENT LISTENERS) ---
+    // --- Функции авторизации ---
+    function showModal() { authModal.classList.add('active'); }
+    function hideModal() { authModal.classList.remove('active'); authForm.reset(); }
+    function updateAuthUI() {
+        if (currentUser) { userInfo.style.display = 'flex'; loginBtn.style.display = 'none'; usernameDisplay.textContent = currentUser; }
+        else { userInfo.style.display = 'none'; loginBtn.style.display = 'block'; }
+    }
+    function handleAuthSubmit(e) {
+        e.preventDefault();
+        const username = authUsername.value; const password = authPassword.value;
+        const users = JSON.parse(localStorage.getItem('cryptoHubUsers') || '{}');
+        if (isLoginMode) {
+            if (users[username] && users[username] === password) { currentUser = username; localStorage.setItem('cryptoHubCurrentUser', username); updateAuthUI(); hideModal(); showNotification(`Добро пожаловать, ${username}!`); }
+            else { showNotification('Неверный логин или пароль.'); }
+        } else {
+            if (users[username]) { showNotification('Этот логин уже занят.'); }
+            else { users[username] = password; localStorage.setItem('cryptoHubUsers', JSON.stringify(users)); currentUser = username; localStorage.setItem('cryptoHubCurrentUser', username); updateAuthUI(); hideModal(); showNotification(`Регистрация успешна! Добро пожаловать, ${username}!`); }
+        }
+    }
+    function handleLogout() { currentUser = null; localStorage.removeItem('cryptoHubCurrentUser'); updateAuthUI(); showNotification('Вы вышли из аккаунта.'); }
+    function switchAuthMode() {
+        isLoginMode = !isLoginMode;
+        authTitle.textContent = isLoginMode ? 'Вход в аккаунт' : 'Регистрация';
+        authSubmitBtn.textContent = isLoginMode ? 'Войти' : 'Зарегистрироваться';
+        switchAuthText.textContent = isLoginMode ? 'Нет аккаунта? Зарегистрируйтесь' : 'Уже есть аккаунт? Войдите';
+    }
 
-    giveAmountInput.addEventListener('input', calculateExchange);
-    giveCurrencySelect.addEventListener('change', () => {
-        calculateExchange();
-        updateExchangeRateInfo();
+    // --- 4. НАЗНАЧЕНИЕ СОБЫТИЙ ---
+    navLinks.forEach(link => link.addEventListener('click', (e) => { e.preventDefault(); showPage(link.dataset.page); }));
+    giveAmountMain.addEventListener('input', calculateExchange);
+    giveCurrencyMain.addEventListener('change', () => { calculateExchange(); toggleBankSelector(); });
+    getCurrencyMain.addEventListener('change', () => { calculateExchange(); toggleBankSelector(); });
+    swapIconMain.addEventListener('click', swapCurrencies);
+    exchangeBtnMain.addEventListener('click', handleExchange);
+    loginBtn.addEventListener('click', showModal);
+    logoutBtn.addEventListener('click', handleLogout);
+    closeModalBtn.addEventListener('click', hideModal);
+    authModal.addEventListener('click', (e) => { if (e.target === authModal) hideModal(); });
+    authForm.addEventListener('submit', handleAuthSubmit);
+    switchAuthText.addEventListener('click', switchAuthMode);
+
+    // События для кошелька
+    document.getElementById('topup-btc').addEventListener('click', () => showNotification('Адрес для пополнения BTC: bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh'));
+    document.getElementById('topup-eth').addEventListener('click', () => showNotification('Адрес для пополнения ETH: 0x28C6c06298d514Db089934071355E5743bf21d60'));
+    document.getElementById('topup-usdt').addEventListener('click', () => showNotification('Адрес для пополнения USDT (TRC-20): TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t'));
+    document.getElementById('withdraw-btn').addEventListener('click', () => showNotification('Функция вывода временно недоступна. Свяжитесь с поддержкой.'));
+
+    // Событие для формы поддержки
+    supportForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        showNotification('Ваша заявка отправлена! Мы ответим вам в ближайшее время.');
+        supportForm.reset();
     });
-    getCurrencySelect.addEventListener('change', () => {
-        calculateExchange();
-        updateExchangeRateInfo();
-    });
-    swapButton.addEventListener('click', swapCurrencies);
-    exchangeButton.addEventListener('click', handleExchange);
-
 
     // --- 5. ЗАПУСК ПРИЛОЖЕНИЯ ---
-
-    populateSelects();
-    fetchPrices();
+    currentUser = localStorage.getItem('cryptoHubCurrentUser');
+    updateAuthUI();
+    updateWalletBalance();
+    toggleBankSelector();
 });
